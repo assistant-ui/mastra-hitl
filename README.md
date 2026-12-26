@@ -2,7 +2,7 @@
 
 An AI agent system with mandatory approval gates at every execution step. Implements a three-phase workflow: planning, approval, and execution with explicit human control points.
 
-Built with [assistant-ui](https://github.com/Yonom/assistant-ui) for UI components and [Mastra](https://mastra.dev) for agent orchestration.
+Built with [assistant-ui](https://github.com/assistant-ui/assistant-ui) for UI components and [Mastra](https://mastra.dev) for agent orchestration.
 
 ## Why assistant-ui?
 
