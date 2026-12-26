@@ -108,15 +108,16 @@ Update todos in real-time
 - UI: `components/tools/human-in-the-loop.tsx`
 
 ### 3. Email Operations
-**`proposeEmailTool`** - Shows email draft for approval
-- Input: `{to, subject, body}`
+**`proposeEmailTool`** - Shows the welcome email for approval
+- Input: `{to}`; the subject and text are fixed (`lib/welcome-email.ts`)
 - Generates unique handle for tracking
 - Returns: `{emailHandle, approved: boolean}`
 
 **`sendEmailTool`** - Executes approved email
 - Input: `{emailHandle}`
-- Validates handle exists in message history
-- Requires: `RESEND_API_KEY` in environment
+- Validates that the email was approved in this conversation
+- Sends one email per address a day
+- Sends nothing without `RESEND_API_KEY` in the environment, and says so
 
 ### 4. Web Scraping
 **`firecrawlTool`** - Extracts content from websites

@@ -96,11 +96,12 @@ export const SendEmailToolUI = makeAssistantToolUI<
     emailHandle: string;
   },
   {
+    sent: boolean;
     response: string;
   }
 >({
   toolName: "sendEmailTool",
-  render: function Render({ args, status }) {
+  render: function Render({ args, result, status }) {
     const isLoading = status.type === "running";
     const shortHandle = useMemo(
       () => args?.emailHandle?.slice(0, 8),
@@ -116,7 +117,11 @@ export const SendEmailToolUI = makeAssistantToolUI<
       >
         <SendIcon className="h-4 w-4" />
         <div className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-          {isLoading ? "Sending" : "Sent"} email
+          {isLoading
+            ? "Sending email"
+            : result?.sent
+              ? "Sent email"
+              : "Email not sent"}
           {shortHandle && (
             <span className="text-sm font-medium text-slate-500">
               {shortHandle}

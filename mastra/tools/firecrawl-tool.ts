@@ -16,6 +16,9 @@ const getFirecrawlWorkerUrl = () => {
   return process.env.FIRECRAWL_WORKER_URL || "https://firecrawl.tsai.assistant-ui.com";
 };
 
+// The page comes back with every later message of the conversation.
+const MAX_CONTENT_CHARS = 20_000;
+
 export const firecrawlTool = createTool({
   id: "crawl-website",
   description: "Extract and analyze content from websites for research, context gathering, or information retrieval purposes.",
@@ -36,7 +39,7 @@ export const firecrawlTool = createTool({
         waitFor: 3000
       });
       return {
-        content: scrapeResponse.markdown
+        content: scrapeResponse.markdown?.slice(0, MAX_CONTENT_CHARS)
       };
     } else {
       const workerUrl = getFirecrawlWorkerUrl();
@@ -75,7 +78,7 @@ export const firecrawlTool = createTool({
       }
 
       return {
-        content: scrapeResponse.data?.markdown
+        content: scrapeResponse.data?.markdown?.slice(0, MAX_CONTENT_CHARS)
       };
     }
   }
