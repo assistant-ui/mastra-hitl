@@ -42,7 +42,7 @@ npm run dev
 
 Access at `http://localhost:3000`
 
-The `.env` file is pre-configured with your TSAI_API_KEY for accessing the shared Anthropic and Firecrawl proxies.
+Create a `.env` file with your own keys first: see [API Access](#api-access).
 
 ## Architecture
 
@@ -51,7 +51,7 @@ The `.env` file is pre-configured with your TSAI_API_KEY for accessing the share
 ```
 components/tools/          # Tool-specific UI implementations
 ├── plan-approval.tsx      # Todo list editor with approve/reject
-├── human-in-the-loop.tsx  # Email draft preview & input forms
+├── human-in-the-loop.tsx  # Email approval & input forms
 └── todo.tsx               # Real-time todo list display
 
 mastra/
@@ -61,7 +61,7 @@ mastra/
     ├── ask-for-plan-approval-tool.ts   # Plan submission
     ├── update-todos-tool.ts            # Todo list management
     ├── request-input-tool.ts           # Human input requests
-    ├── propose-email-tool.ts           # Email draft preview
+    ├── propose-email-tool.ts           # Email approval
     ├── send-email-tool.ts              # Email execution
     └── firecrawl-tool.ts              # Web scraping
 ```
@@ -108,44 +108,39 @@ Update todos in real-time
 - UI: `components/tools/human-in-the-loop.tsx`
 
 ### 3. Email Operations
-**`proposeEmailTool`** - Shows email draft for approval
-- Input: `{to, subject, body}`
+**`proposeEmailTool`** - Shows the welcome email for approval
+- Input: `{to}`; the subject and text are fixed (`lib/welcome-email.ts`)
 - Generates unique handle for tracking
 - Returns: `{emailHandle, approved: boolean}`
 
 **`sendEmailTool`** - Executes approved email
 - Input: `{emailHandle}`
-- Validates handle exists in message history
-- Requires: `RESEND_API_KEY` in environment
+- Validates that the email was approved in this conversation
+- Sends one email per address a day
+- Sends nothing without `RESEND_API_KEY` in the environment, and says so
 
 ### 4. Web Scraping
 **`firecrawlTool`** - Extracts content from websites
 - Input: `{url}`
 - Returns: `{content: markdown}`
-- Rate limited: 20 requests/day per IP (shared proxy)
-- Unlimited with `FIRECRAWL_API_KEY`
+- Returns at most 20,000 characters of a page
+- Requires: `FIRECRAWL_API_KEY` in environment
 
 ## API Access
 
-### Shared Proxies (Pre-configured)
-The USB deployment includes pre-configured access to rate-limited proxies:
-
-- **Anthropic**: 120 requests/day per IP
-- **Firecrawl**: 20 requests/day per IP
-- **Email**: Requires `RESEND_API_KEY`
-
-Authentication via `TSAI_API_KEY` (pre-generated on USB).
-
-### Bring Your Own Keys
-For unlimited access, add to `.env`:
+Add your own keys to `.env`:
 
 ```bash
-ANTHROPIC_API_KEY=sk-ant-...  # Direct Anthropic API access
-FIRECRAWL_API_KEY=fc-...      # Direct Firecrawl API access
-RESEND_API_KEY=re-...         # Required for email functionality
+ANTHROPIC_API_KEY=sk-ant-...  # Required
+FIRECRAWL_API_KEY=fc-...      # For reading websites
+RESEND_API_KEY=re-...         # For really sending the approved email
 ```
 
-When API keys are provided, the app bypasses proxies and connects directly to services.
+The shared proxies from the workshop (`*.tsai.assistant-ui.com`, with a `TSAI_API_KEY`) no longer run.
+
+### What the Server Accepts
+
+Anybody can call `/api/chat`, so it takes only what this demo's page sends (`lib/chat-request.ts`): user and assistant messages with text and the demo's own tool calls, at most 60 messages and 200,000 characters. Anything else gets a 400. The server keeps no session: an approval is what the browser reports, so before you send emails of your own, add sign-in and keep approvals on the server.
 
 ## Agent Configuration
 
@@ -169,9 +164,7 @@ instructions: `
 `
 ```
 
-The agent uses Claude Sonnet 4.6 (`claude-sonnet-4-6`) via either:
-1. Shared proxy (`https://anthropic.tsai.assistant-ui.com/v1`) with `TSAI_API_KEY`
-2. Direct Anthropic API with `ANTHROPIC_API_KEY`
+The agent uses Claude Sonnet 4.6 (`claude-sonnet-4-6`) with your `ANTHROPIC_API_KEY`.
 
 ## Extending
 

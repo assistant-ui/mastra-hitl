@@ -1,23 +1,16 @@
-import { randomUUID } from "node:crypto";
-
 import { createTool } from "@mastra/core/tools";
 import { z } from "zod";
-
-const outputSchema = z.object({
-  emailHandle: z.string(),
-  to: z.string(),
-  subject: z.string(),
-  body: z.string(),
-});
 
 export const proposeEmailTool = createTool({
   id: "propose-email",
   description:
-    "Present a draft message or communication for user review and approval. Returns a handle that can be used to send the message after approval.",
+    "Ask the user to approve sending the assistant-ui welcome email to somebody. The subject and text are fixed: this demo sends no other email. Returns a handle that can be used to send the email after approval.",
   inputSchema: z.object({
     to: z.string().describe("Email address of the recipient"),
-    subject: z.string().describe("Email subject shown to the recipient"),
-    body: z.string().describe("Plaintext body of the email"),
   }),
-  outputSchema,
+  outputSchema: z.object({
+    emailHandle: z.string().optional(),
+    to: z.string(),
+    approved: z.boolean(),
+  }),
 });

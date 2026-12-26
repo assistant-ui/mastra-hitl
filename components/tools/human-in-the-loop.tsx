@@ -9,6 +9,7 @@ import { CheckCircle2, AlertCircle } from "lucide-react";
 import z from "zod";
 import { Input } from "../ui/input";
 import { cn } from "@/lib/utils";
+import { WELCOME_EMAIL } from "@/lib/welcome-email";
 import { generateId } from "ai";
 
 export const HumanInTheLoopEmailTool = makeAssistantTool({
@@ -37,14 +38,10 @@ export const HumanInTheLoopEmailTool = makeAssistantTool({
 export const ProposeEmailToolUI = makeAssistantToolUI<
   {
     to: string;
-    subject: string;
-    body: string;
   },
   {
     emailHandle?: string;
     to: string;
-    subject: string;
-    body: string;
     approved?: boolean;
   }
 >({
@@ -52,7 +49,6 @@ export const ProposeEmailToolUI = makeAssistantToolUI<
   render: function Render({ args, result, addResult, status }) {
     const [isConfirmed, setIsConfirmed] = useState(false);
     const [isRejected, setIsRejected] = useState(false);
-    const emailBody = result?.body ?? args.body;
 
     const handleConfirm = useCallback(() => {
       setIsConfirmed(true);
@@ -60,22 +56,18 @@ export const ProposeEmailToolUI = makeAssistantToolUI<
       addResult({
         emailHandle: generateId(),
         to: args.to,
-        subject: args.subject,
-        body: emailBody,
         approved: true,
       });
-    }, [addResult, args.subject, args.to, emailBody]);
+    }, [addResult, args.to]);
 
     const handleReject = useCallback(() => {
       setIsRejected(true);
 
       addResult({
         to: args.to,
-        subject: args.subject,
-        body: emailBody,
         approved: false,
       });
-    }, [addResult, args.subject, args.to, emailBody]);
+    }, [addResult, args.to]);
 
     const isCompleted = status.type === "complete" || isConfirmed || isRejected;
     const approved = isCompleted ? isConfirmed || result?.approved : false;
@@ -128,7 +120,7 @@ export const ProposeEmailToolUI = makeAssistantToolUI<
               Subject
             </span>
             <span className="ml-4 flex-1 text-right break-words text-slate-700">
-              {args.subject || "Welcome to Assistant UI"}
+              {WELCOME_EMAIL.subject}
             </span>
           </div>
 
@@ -142,7 +134,7 @@ export const ProposeEmailToolUI = makeAssistantToolUI<
               </div>
             ) : (
               <p className="text-sm leading-relaxed whitespace-pre-wrap text-slate-700">
-                {emailBody}
+                {WELCOME_EMAIL.body}
               </p>
             )}
           </div>
@@ -163,7 +155,7 @@ export const ProposeEmailToolUI = makeAssistantToolUI<
               onClick={handleConfirm}
               disabled={isBodyLoading}
             >
-              Approve Draft
+              Approve Email
             </Button>
           </div>
         )}

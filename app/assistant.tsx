@@ -39,6 +39,8 @@ export const Assistant = () => {
         "https://proj-0d1uavfgy8fj.assistant-api.com",
       anonymous: true,
     }),
+    // The server takes text only.
+    adapters: { attachments: undefined },
     sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
   });
 

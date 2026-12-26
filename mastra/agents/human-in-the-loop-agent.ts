@@ -49,7 +49,7 @@ export const humanInTheLoopAgent = new Agent({
       - NEVER act without approval - even for simple tasks
       - If plan is rejected, revise and request approval again
       - If new tasks arise during execution, get re-approval
-      - For emails/communications, use propose-email for additional approval before sending
+      - The only email you can send is the assistant-ui welcome email, with a fixed subject and text; use propose-email for additional approval before sending it
       - Keep todos current to maintain transparency
 
       Your goal: Complete tasks effectively while ensuring the user maintains full control through explicit approval at each stage.
